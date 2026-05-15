@@ -7,6 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import { expect, layer } from "@effect/vitest";
+import { unwrapInvocation } from "@executor-js/plugin-openapi/testing";
 import { Effect, Layer, Ref, Schema } from "effect";
 import {
   HttpApi,
@@ -289,14 +290,11 @@ layer(TestLayer)("OpenAPI client_credentials OAuth", (it) => {
       );
       // Invoking the tool injects the freshly-minted bearer via
       // ctx.connections.accessToken.
-      const result = (yield* userExec.tools.invoke(
+      const result = unwrapInvocation(yield* userExec.tools.invoke(
         "petstore.items.echoHeaders",
         {},
         autoApprove,
-      )) as {
-        data: { authorization?: string } | null;
-        error: unknown;
-      };
+      ));
       expect(result.error).toBeNull();
       expect(result.data?.authorization).toBe("Bearer alice-token-1");
 

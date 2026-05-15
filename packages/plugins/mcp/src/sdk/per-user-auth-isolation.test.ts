@@ -180,7 +180,7 @@ describe("per-user MCP auth isolation", () => {
           { onElicitation: "accept-all" },
         );
         expect(userAResult).toMatchObject({
-          content: [{ type: "text", text: "ok:from-user-a" }],
+          ok: true, data: [{ type: "text", text: "ok:from-user-a" }],
         });
         expect(
           server
@@ -253,7 +253,7 @@ describe("per-user MCP auth isolation", () => {
         { onElicitation: "accept-all" },
       );
       expect(userAResult).toMatchObject({
-        content: [{ type: "text", text: "ok:user-a-header" }],
+        ok: true, data: [{ type: "text", text: "ok:user-a-header" }],
       });
       expect(
         server
@@ -334,7 +334,7 @@ describe("per-user MCP auth isolation", () => {
       );
 
       expect(result).toMatchObject({
-        content: [{ type: "text", text: "ok:org-header" }],
+        ok: true, data: [{ type: "text", text: "ok:org-header" }],
       });
       const invokeRequests = server.recorded().slice(beforeInvoke);
       expect(

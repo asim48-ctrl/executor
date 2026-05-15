@@ -1,4 +1,5 @@
 import { expect, layer } from "@effect/vitest";
+import { unwrapInvocation } from "@executor-js/plugin-openapi/testing";
 import { Effect, Layer, Predicate, Schema } from "effect";
 import {
   HttpApi,
@@ -274,9 +275,10 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         "executor.openapi.previewSpec",
         { spec: specJson },
         autoApprove,
-      )) as { operationCount: number };
+      )) as { readonly ok: true; readonly data: { operationCount: number } };
 
-      expect(result.operationCount).toBeGreaterThanOrEqual(2);
+      expect(result.ok).toBe(true);
+      expect(result.data.operationCount).toBeGreaterThanOrEqual(2);
     }),
   );
 
@@ -324,9 +326,10 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         "executor.openapi.addSource",
         { scope: String(orgScope), spec: specJson, namespace: "runtime" },
         autoApprove,
-      )) as { sourceId: string; toolCount: number };
+      )) as { readonly ok: true; readonly data: { sourceId: string; toolCount: number } };
 
-      expect(result).toEqual({ sourceId: "runtime", toolCount: 4 });
+      expect(result.ok).toBe(true);
+      expect(result.data).toEqual({ sourceId: "runtime", toolCount: 4 });
       expect(yield* executor.openapi.getSource("runtime", String(userScope))).toBeNull();
       expect((yield* executor.openapi.getSource("runtime", String(orgScope)))?.scope).toBe(
         orgScope,
@@ -557,11 +560,11 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         },
       });
 
-      const result = (yield* executor.tools.invoke(
+      const result = unwrapInvocation(yield* executor.tools.invoke(
         "authed.items.echoHeaders",
         {},
         autoApprove,
-      )) as { data: { authorization?: string; "x-static"?: string } | null; error: unknown };
+      ));
 
       expect(result.error).toBeNull();
       const data = result.data!;
@@ -741,10 +744,7 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = (yield* executor.tools.invoke("test.items.listItems", {}, autoApprove)) as {
-        data: unknown;
-        error: unknown;
-      };
+      const result = unwrapInvocation(yield* executor.tools.invoke("test.items.listItems", {}, autoApprove));
       expect(result.error).toBeNull();
       expect(result.data).toEqual(ITEMS);
     }),
@@ -770,11 +770,11 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = (yield* executor.tools.invoke(
+      const result = unwrapInvocation(yield* executor.tools.invoke(
         "test.items.getItem",
         { itemId: "2" },
         autoApprove,
-      )) as { data: unknown; error: unknown };
+      ));
       expect(result.error).toBeNull();
       expect(result.data).toEqual({ id: 2, name: "Gadget" });
     }),
@@ -800,7 +800,7 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = (yield* executor.tools.invoke(
+      const result = unwrapInvocation(yield* executor.tools.invoke(
         "records.items.queryRows",
         {
           entryTypeId: "18538",
@@ -809,7 +809,7 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
           skip: 0,
         },
         autoApprove,
-      )) as { data: unknown; error: unknown };
+      ));
 
       expect(result.data).toBeNull();
       expect(result.error).toEqual(

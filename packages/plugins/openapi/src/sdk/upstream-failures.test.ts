@@ -13,6 +13,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Exit } from "effect";
 import { FetchHttpClient } from "effect/unstable/http";
+import { unwrapInvocation } from "@executor-js/plugin-openapi/testing";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -280,10 +281,11 @@ describe("OpenAPI upstream failure modes", () => {
       const { baseUrl } = yield* slowServer;
       const executor = yield* buildExecutor(baseUrl);
 
-      const result = yield* executor.tools.invoke("f.things.listThings", {}, autoApprove);
-      // Empty array via .data envelope or directly — accept either shape.
-      const data = (result as { data?: unknown }).data ?? result;
-      expect(data).toEqual([]);
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke("f.things.listThings", {}, autoApprove),
+      );
+      expect(result.error).toBeNull();
+      expect(result.data).toEqual([]);
     }),
   );
 });

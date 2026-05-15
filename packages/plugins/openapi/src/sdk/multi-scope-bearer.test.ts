@@ -18,6 +18,7 @@
 // ---------------------------------------------------------------------------
 
 import { expect, layer } from "@effect/vitest";
+import { unwrapInvocation } from "@executor-js/plugin-openapi/testing";
 import { Effect, Layer, Schema } from "effect";
 import {
   HttpApi,
@@ -287,22 +288,16 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
       //    yields her token; bob's scope yields his. Same source, same
       //    tool, different injected bearer.
       // -------------------------------------------------------------
-      const aliceResult = (yield* aliceExec.tools.invoke(
+      const aliceResult = unwrapInvocation(yield* aliceExec.tools.invoke(
         "vercel.projects.list",
         {},
         autoApprove,
-      )) as {
-        data: { authorization?: string; token?: string } | null;
-        error: unknown;
-      };
+      ));
       expect(aliceResult.error).toBeNull();
       expect(aliceResult.data?.authorization).toBe("Bearer alice-vercel-token");
       expect(aliceResult.data?.token).toBe("alice-team");
 
-      const bobResult = (yield* bobExec.tools.invoke("vercel.projects.list", {}, autoApprove)) as {
-        data: { authorization?: string; token?: string } | null;
-        error: unknown;
-      };
+      const bobResult = unwrapInvocation(yield* bobExec.tools.invoke("vercel.projects.list", {}, autoApprove));
       expect(bobResult.error).toBeNull();
       expect(bobResult.data?.authorization).toBe("Bearer bob-vercel-token");
       expect(bobResult.data?.token).toBe("bob-team");
@@ -460,18 +455,15 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
         }),
       );
 
-      const aliceResult = (yield* aliceExec.tools.invoke(
+      const aliceResult = unwrapInvocation(yield* aliceExec.tools.invoke(
         "vercel.projects.list",
         {},
         autoApprove,
-      )) as { data: { authorization?: string } | null; error: unknown };
+      ));
       expect(aliceResult.error).toBeNull();
       expect(aliceResult.data?.authorization).toBe("Bearer alice-vercel-token");
 
-      const bobResult = (yield* bobExec.tools.invoke("vercel.projects.list", {}, autoApprove)) as {
-        data: { authorization?: string } | null;
-        error: unknown;
-      };
+      const bobResult = unwrapInvocation(yield* bobExec.tools.invoke("vercel.projects.list", {}, autoApprove));
       expect(bobResult.error).toBeNull();
       expect(bobResult.data?.authorization).toBe("Bearer bob-vercel-token");
     }),
@@ -568,11 +560,11 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
           }),
         );
 
-        const sharedResult = (yield* aliceExec.tools.invoke(
+        const sharedResult = unwrapInvocation(yield* aliceExec.tools.invoke(
           "vercel.projects.list",
           {},
           autoApprove,
-        )) as { data: { authorization?: string } | null; error: unknown };
+        ));
         expect(sharedResult.error).toBeNull();
         expect(sharedResult.data?.authorization).toBe("Bearer org-token");
 
@@ -597,11 +589,11 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
           }),
         );
 
-        const overrideResult = (yield* aliceExec.tools.invoke(
+        const overrideResult = unwrapInvocation(yield* aliceExec.tools.invoke(
           "vercel.projects.list",
           {},
           autoApprove,
-        )) as { data: { authorization?: string } | null; error: unknown };
+        ));
         expect(overrideResult.error).toBeNull();
         expect(overrideResult.data?.authorization).toBe("Bearer alice-token");
 
@@ -612,11 +604,11 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
           String(aliceScope.id),
         );
 
-        const fallbackResult = (yield* aliceExec.tools.invoke(
+        const fallbackResult = unwrapInvocation(yield* aliceExec.tools.invoke(
           "vercel.projects.list",
           {},
           autoApprove,
-        )) as { data: { authorization?: string } | null; error: unknown };
+        ));
         expect(fallbackResult.error).toBeNull();
         expect(fallbackResult.data?.authorization).toBe("Bearer org-token");
 
@@ -820,10 +812,7 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
           }),
         );
 
-        const result = (yield* aliceExec.tools.invoke("vercel.projects.list", {}, autoApprove)) as {
-          data: { authorization?: string } | null;
-          error: unknown;
-        };
+        const result = unwrapInvocation(yield* aliceExec.tools.invoke("vercel.projects.list", {}, autoApprove));
         expect(result.error).toBeNull();
         expect(result.data?.authorization).toBe("Bearer alice-token");
       }),
@@ -921,10 +910,7 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
         }),
       );
 
-      const result = (yield* userExec.tools.invoke("vercel.projects.list", {}, autoApprove)) as {
-        data: { authorization?: string } | null;
-        error: unknown;
-      };
+      const result = unwrapInvocation(yield* userExec.tools.invoke("vercel.projects.list", {}, autoApprove));
 
       expect(result.error).toBeNull();
       expect(result.data?.authorization).toBe("Bearer org-token");
@@ -1019,10 +1005,7 @@ layer(TestLayer)("OpenAPI multi-scope bearer (Vercel-style)", (it) => {
         }),
       );
 
-      const result = (yield* userExec.tools.invoke("vercel.projects.list", {}, autoApprove)) as {
-        data: { authorization?: string } | null;
-        error: unknown;
-      };
+      const result = unwrapInvocation(yield* userExec.tools.invoke("vercel.projects.list", {}, autoApprove));
 
       expect(result.error).toBeNull();
       expect(result.data?.authorization).toBe("Bearer org-choice");

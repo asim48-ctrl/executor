@@ -13,6 +13,7 @@
 // ---------------------------------------------------------------------------
 
 import { expect, layer } from "@effect/vitest";
+import { unwrapInvocation } from "@executor-js/plugin-openapi/testing";
 import { Effect, Layer, Predicate, Ref, Schema } from "effect";
 import {
   HttpApi,
@@ -298,11 +299,11 @@ layer(TestLayer)("OpenAPI oauth refresh", (it) => {
       });
       yield* bindOAuthConnection(executor, scopeId, "conn-refresh-ok", auth);
 
-      const result = (yield* executor.tools.invoke(
+      const result = unwrapInvocation(yield* executor.tools.invoke(
         "petstore.items.echoHeaders",
         {},
         autoApprove,
-      )) as { data: { authorization?: string } | null; error: unknown };
+      ));
 
       expect(result.error).toBeNull();
       // Proves the refresh landed: invoke carried the fresh token,
@@ -358,12 +359,11 @@ layer(TestLayer)("OpenAPI oauth refresh", (it) => {
       );
 
       for (const r of invokes) {
-        const res = r as {
-          data: { authorization?: string } | null;
-          error: unknown;
-        };
+        const res = unwrapInvocation(r);
         expect(res.error).toBeNull();
-        expect(res.data?.authorization).toBe("Bearer fresh-access-v2");
+        expect((res.data as { authorization?: string } | null)?.authorization).toBe(
+          "Bearer fresh-access-v2",
+        );
       }
       // Critical assertion: the SDK's dedup collapses every parallel
       // invoke into one call to the token endpoint. Anything more
