@@ -447,9 +447,15 @@ describe("sources api (HTTP)", () => {
       expect(execution.structured).toMatchObject({
         status: "completed",
         result: {
-          message: "hello",
-          suffix: "world",
-          path: "/echo/hello",
+          ok: true,
+          data: {
+            status: 200,
+            data: {
+              message: "hello",
+              suffix: "world",
+              path: "/echo/hello",
+            },
+          },
         },
         logs: [],
       });
@@ -554,7 +560,7 @@ describe("sources api (HTTP)", () => {
       expect(execution.isError).toBe(false);
       expect(execution.structured).toMatchObject({
         status: "completed",
-        result: { hello: "Hello Ada" },
+        result: { ok: true, data: { hello: "Hello Ada" } },
       });
       expect(server.requests().some((request) => request.query.includes("__schema"))).toBe(true);
       expect(server.requests()).toContainEqual(
@@ -624,7 +630,8 @@ describe("sources api (HTTP)", () => {
       expect(execution.structured).toMatchObject({
         status: "completed",
         result: {
-          content: [{ type: "text", text: "cloud-mcp-ok" }],
+          ok: true,
+          data: [{ type: "text", text: "cloud-mcp-ok" }],
         },
       });
       expect(server.calls().length).toBeGreaterThanOrEqual(2);

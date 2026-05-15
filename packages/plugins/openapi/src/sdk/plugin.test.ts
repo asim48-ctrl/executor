@@ -560,11 +560,9 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         },
       });
 
-      const result = unwrapInvocation(yield* executor.tools.invoke(
-        "authed.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke("authed.items.echoHeaders", {}, autoApprove),
+      );
 
       expect(result.error).toBeNull();
       const data = result.data!;
@@ -744,7 +742,9 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = unwrapInvocation(yield* executor.tools.invoke("test.items.listItems", {}, autoApprove));
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke("test.items.listItems", {}, autoApprove),
+      );
       expect(result.error).toBeNull();
       expect(result.data).toEqual(ITEMS);
     }),
@@ -770,11 +770,9 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = unwrapInvocation(yield* executor.tools.invoke(
-        "test.items.getItem",
-        { itemId: "2" },
-        autoApprove,
-      ));
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke("test.items.getItem", { itemId: "2" }, autoApprove),
+      );
       expect(result.error).toBeNull();
       expect(result.data).toEqual({ id: 2, name: "Gadget" });
     }),
@@ -800,16 +798,18 @@ layer(TestLayer)("OpenAPI Plugin", (it) => {
         baseUrl: "",
       });
 
-      const result = unwrapInvocation(yield* executor.tools.invoke(
-        "records.items.queryRows",
-        {
-          entryTypeId: "18538",
-          query: JSON.stringify([{ DisplayName: "Example" }]),
-          limit: 10,
-          skip: 0,
-        },
-        autoApprove,
-      ));
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke(
+          "records.items.queryRows",
+          {
+            entryTypeId: "18538",
+            query: JSON.stringify([{ DisplayName: "Example" }]),
+            limit: 10,
+            skip: 0,
+          },
+          autoApprove,
+        ),
+      );
 
       expect(result.data).toBeNull();
       expect(result.error).toEqual(

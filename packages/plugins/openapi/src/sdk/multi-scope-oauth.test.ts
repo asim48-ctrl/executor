@@ -358,19 +358,15 @@ layer(TestLayer)("OpenAPI multi-scope OAuth", (it) => {
       // 4. Invoke through each exec — Authorization must carry that
       //    user's token.
       // -------------------------------------------------------------
-      const aliceResult = unwrapInvocation(yield* aliceExec.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const aliceResult = unwrapInvocation(
+        yield* aliceExec.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
       expect(aliceResult.error).toBeNull();
       expect(aliceResult.data?.authorization).toBe("Bearer alice-token");
 
-      const bobResult = unwrapInvocation(yield* bobExec.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const bobResult = unwrapInvocation(
+        yield* bobExec.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
       expect(bobResult.error).toBeNull();
       expect(bobResult.data?.authorization).toBe("Bearer bob-token");
 
@@ -662,19 +658,15 @@ layer(TestLayer)("OpenAPI multi-scope OAuth", (it) => {
       // (4) Each user's invocation resolves their OWN row and gets
       // their OWN token — not whatever the last signer happened to
       // mint. This is the core multi-user regression.
-      const aliceResult = unwrapInvocation(yield* aliceExec.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const aliceResult = unwrapInvocation(
+        yield* aliceExec.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
       expect(aliceResult.error).toBeNull();
       expect(aliceResult.data?.authorization).toBe("Bearer token-for-alice-client");
 
-      const bobResult = unwrapInvocation(yield* bobExec.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const bobResult = unwrapInvocation(
+        yield* bobExec.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
       expect(bobResult.error).toBeNull();
       expect(bobResult.data?.authorization).toBe("Bearer token-for-org-client");
 

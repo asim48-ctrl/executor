@@ -299,11 +299,9 @@ layer(TestLayer)("OpenAPI oauth refresh", (it) => {
       });
       yield* bindOAuthConnection(executor, scopeId, "conn-refresh-ok", auth);
 
-      const result = unwrapInvocation(yield* executor.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const result = unwrapInvocation(
+        yield* executor.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
 
       expect(result.error).toBeNull();
       // Proves the refresh landed: invoke carried the fresh token,

@@ -290,11 +290,9 @@ layer(TestLayer)("OpenAPI client_credentials OAuth", (it) => {
       );
       // Invoking the tool injects the freshly-minted bearer via
       // ctx.connections.accessToken.
-      const result = unwrapInvocation(yield* userExec.tools.invoke(
-        "petstore.items.echoHeaders",
-        {},
-        autoApprove,
-      ));
+      const result = unwrapInvocation(
+        yield* userExec.tools.invoke("petstore.items.echoHeaders", {}, autoApprove),
+      );
       expect(result.error).toBeNull();
       expect(result.data?.authorization).toBe("Bearer alice-token-1");
 
